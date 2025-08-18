@@ -500,9 +500,7 @@ if chipfamily == "stm32l0" {
     hal_dependency += `"${chipserie}", `;
 }
 
-if variable::get("defmt_enabled") && has_defmt_feature {
-    hal_dependency += "\"defmt\", "
-}
+
 hal_dependency += "]";
 
 
