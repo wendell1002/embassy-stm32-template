@@ -1,5 +1,5 @@
-[target.'cfg(all(target_arch = "arm", target_os = "none"))']
-
+#[target.'cfg(all(target_arch = "arm", target_os = "none"))']
+[target.{{ target }}]
 {% if defmt -%}
 {% if defmt_format_custom -%}
 runner = [
@@ -39,7 +39,7 @@ rustflags = [
   # "-C", "link-arg=-nostartfiles",
   # {% if defmt_enabled == false %}# {% endif %}"-C", "link-arg=-Tdefmt.x",
 
-    "-C",
+  "-C",
   "linker=flip-link",
   "-C",
   "link-arg=-Tdefmt.x",
