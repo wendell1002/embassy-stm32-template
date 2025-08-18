@@ -31,6 +31,9 @@ let flash = switch flash_lit.to_upper() {
 
 let chipfamily = chip.sub_string(0,7);
 let chipserie = chip.sub_string(0,9);
+let chipserie_pkg = chip.sub_string(0,11);
+let chipserie_pkg_upper = chipserie_pkg.to_upper();
+let chipserie_pkg_lower = chipserie_pkg.to_lower();
 let svd_chipserie = chipserie;
 let target;
 let hal;
@@ -505,6 +508,9 @@ hal_dependency += "]";
 
 variable::set("target", target);
 variable::set("chipserie", chipserie);
+variable::set("chipserie_pkg", chipserie_pkg);
+variable::set("chipserie_pkg_upper", chipserie_pkg_upper);
+variable::set("chipserie_pkg_lower", chipserie_pkg_lower);
 variable::set("svd_chipserie", svd_chipserie);
 variable::set("CHIP", probe_rs_chip);
 variable::set("hal", hal);

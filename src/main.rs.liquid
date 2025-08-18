@@ -1,59 +1,31 @@
-#![deny(unsafe_code)]
-#![no_main]
 #![no_std]
+#![no_main]
 
-{% if defmt_enabled %}
-// Print panic message to probe console
-use panic_probe as _;
+ 
+use embassy_executor::Spawner;
+use embassy_stm32::gpio::{Level, Output, Speed};
+use embassy_time::Timer;
+
+{% if defmt -%}
+use defmt::*;
+use {defmt_rtt as _, panic_probe as _};
 {% else %}
-// Halt on panic
-use panic_halt as _;
-{% endif  %}
-{% if rtic %}
-#[rtic::app(device = {{ hal_ }}::pac, peripherals = true)]
-mod app {
-    use {{ hal_ }}::{
-        prelude::*,
-    };
-
-    #[shared]
-    struct Shared {}
-
-    // Local resources go here
-    #[local]
-    struct Local {}
-
-    #[init]
-    fn init(mut ctx: init::Context) -> (Shared, Local, init::Monotonics) {
-        (
-            Shared {
-               // Initialization of shared resources go here
-            },
-            Local {
-                // Initialization of local resources go here
-            },
-            init::Monotonics()
-        )
-    }
-
-    // Optional idle, can be removed if not needed.
-    #[idle]
-    fn idle(_: idle::Context) -> ! {
-        loop {
-            continue;
-        }
-    }
-}
-{% else %}
-use cortex_m_rt::entry;
-use {{ hal_ }}::{
-    pac,
-    prelude::*,
-};
-
-#[allow(clippy::empty_loop)]
-#[entry]
-fn main() -> ! {
-    loop {}
-}
+use panic-semihosting  as _;
 {% endif %}
+
+#[embassy_executor::main]
+async fn main(_spawner: Spawner) {
+    let p = embassy_stm32::init(Default::default());
+    info!("Hello World!");
+    let mut led = Output::new(p.PC13, Level::High, Speed::Low);
+
+    loop {
+        info!("high");
+        led.set_high();
+        Timer::after_millis(300).await;
+
+        info!("low");
+        led.set_low();
+        Timer::after_millis(300).await;
+    }
+}

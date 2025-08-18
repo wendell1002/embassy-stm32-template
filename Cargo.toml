@@ -10,7 +10,7 @@ cortex-m-semihosting = "0.5"
 
 embassy-stm32 = { version = "0.3.0", features = [
     "defmt",
-    "{{chipserie}}",
+    "{{chipserie_pkg_lower}}",
     "unstable-pac",
     "memory-x",
     "time-driver-any",
@@ -39,9 +39,6 @@ panic-semihosting = "0.6.0"
 {% endif %}
 
  
-
-{{ hal_dependency }}
-
 [profile.dev]
 codegen-units = 1
 debug = 2
