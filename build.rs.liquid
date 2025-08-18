@@ -1,42 +1,43 @@
-{% if svd %}
+//! This build script copies the `memory.x` file from the crate root into
+//! a directory where the linker can always find it at build time.
+//! For many projects this is optional, as the linker always searches the
+//! project root directory -- wherever `Cargo.toml` is. However, if you
+//! are using a workspace or have a more complicated build setup, this
+//! build script becomes required. Additionally, by requesting that
+//! Cargo re-run the build script whenever `memory.x` is changed,
+//! updating `memory.x` ensures a rebuild of the application with the
+//! new memory settings.
+//!
+//! The build script also sets the linker flags to tell it which link script to use.
+
 use std::env;
-use std::fs;
+use std::fs::File;
 use std::io::Write;
-use std::path::Path;
-{% endif  %}
+use std::path::PathBuf;
 
 fn main() {
-    {% if svd %}
-    // Retrieve the target chip series from the environment variable
-    let target = "{{ svd_chipserie }}.svd";
+    // Put `memory.x` in our output directory and ensure it's
+    // on the linker search path.
+    let out = &PathBuf::from(env::var_os("OUT_DIR").unwrap());
+    File::create(out.join("memory.x"))
+        .unwrap()
+        .write_all(include_bytes!("memory.x"))
+        .unwrap();
+    println!("cargo:rustc-link-search={}", out.display());
 
-    let file_name = format!("{target}.svd");
-    let output_path = Path::new(&file_name);
-    let url = format!("https://stm32-rs.github.io/stm32-rs/{target}.patched");
+    // By default, Cargo will re-run a build script whenever
+    // any file in the project changes. By specifying `memory.x`
+    // here, we ensure the build script is only re-run when
+    // `memory.x` is changed.
+    println!("cargo:rerun-if-changed=memory.x");
 
-    // Check if the file already exists
-    if output_path.exists() {
-        println!(
-            "SVD file already exists at {:?}, skipping download.",
-            output_path
-        );
-    } else {
-        // Ensure the output directory exists
-        if let Some(parent) = output_path.parent() {
-            fs::create_dir_all(parent).expect("Failed to create directory for SVD file");
-        }
+    // Specify linker arguments.
 
-        // Download the file
-        println!("Downloading SVD file from {}...", url);
-        let response = reqwest::blocking::get(&url).expect("Failed to fetch SVD file");
-        let content = response.text().expect("Failed to read response body");
+    // `--nmagic` is required if memory section addresses are not aligned to 0x10000,
+    // for example the FLASH and RAM sections in your `memory.x`.
+    // See https://github.com/rust-embedded/cortex-m-quickstart/pull/95
+    println!("cargo:rustc-link-arg=--nmagic");
 
-        // Write the downloaded content to the file
-        let mut file = fs::File::create(output_path).expect("Failed to create SVD file");
-        file.write_all(content.as_bytes())
-            .expect("Failed to write SVD file");
-
-        println!("SVD file saved to {:?}", output_path);
-    }
-    {% endif  %}
+    // Set the linker script to the one provided by cortex-m-rt.
+    println!("cargo:rustc-link-arg=-Tlink.x");
 }
