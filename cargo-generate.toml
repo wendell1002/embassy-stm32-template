@@ -5,12 +5,6 @@ prompt = "What microcontroller name?"
 default = "stm32f411ceu6"
 
 
- 
-[placeholders.defmt_enabled]
-type = "bool"
-prompt = "Will this program use defmt logger?"
-default = false
-
 [placeholders.defmt_format_custom]
 type = "bool"
 prompt = "Enable custom defmt format?"

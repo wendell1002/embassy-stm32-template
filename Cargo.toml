@@ -32,11 +32,10 @@ embedded-hal = { version = "1.0.0" }
 embedded-hal-v02 = { version = "0.2.7", package = "embedded-hal" }
 
 
-{% if defmt_enabled %}
+defmt = "1.0.1"
+defmt-rtt = "1.0.0"
 panic-probe = { version = "1.0.0", features = ["print-defmt"] }
-{% else %}
-panic-semihosting = "0.6.0"
-{% endif %}
+ 
 
  
 [profile.dev]
