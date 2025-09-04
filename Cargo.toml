@@ -4,11 +4,11 @@ version = "0.1.0"
 edition = "2021"
 
 [dependencies]
-cortex-m = { version = "0.7.6", features = ["critical-section-single-core"] }
-cortex-m-rt = "0.7"
+cortex-m = { version = "0.7.7", features = ["critical-section-single-core"] }
+cortex-m-rt = "0.7.1"
 cortex-m-semihosting = "0.5"
 
-embassy-stm32 = { version = "0.3.0", features = [
+embassy-stm32 = { version = "0.4.0", features = [
     "defmt",
     "{{chipserie_pkg_lower}}",
     "unstable-pac",
@@ -16,13 +16,13 @@ embassy-stm32 = { version = "0.3.0", features = [
     "time-driver-any",
     "exti",
 ] }
-embassy-sync = { version = "0.7.1", features = ["defmt"] }
-embassy-executor = { version = "0.8.0", features = [
+embassy-sync = { version = "0.7.2", features = ["defmt"] }
+embassy-executor = { version = "0.9.1", features = [
     "arch-cortex-m",
     "executor-thread",
     "defmt",
 ] }
-embassy-time = { version = "0.4.0", features = [
+embassy-time = { version = "0.5.0", features = [
     "defmt",
     "defmt-timestamp-uptime",
     "tick-hz-32_768",
