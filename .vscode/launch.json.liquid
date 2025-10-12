@@ -11,7 +11,7 @@
             "cwd": "${workspaceFolder}",
             "coreConfigs": [
                 {
-                    "programBinary": "target/{{ target }}/debug/{{ project-name }}",
+                    "programBinary": "target/{{ target }}/debug/{{ crate_name }}",
                     "coreIndex": 0,
                     {% if svd %}
                     "svdFile": "{{ svd_chipserie }}.svd",
@@ -50,7 +50,7 @@
             "cwd": "${workspaceFolder}",
             "coreConfigs": [
                 {
-                    "programBinary": "target/{{ target }}/release/{{ project-name }}",
+                    "programBinary": "target/{{ target }}/release/{{ crate_name }}",
                     "coreIndex": 0,
                     {% if svd %}
                     "svdFile": "{{ svd_chipserie }}.svd",
